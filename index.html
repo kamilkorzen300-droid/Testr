@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korzenna Kawiarnia & Bistro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f8f5ed;color:#263b2d}
+header{background:#263b2d;color:white;padding:25px;text-align:center}
+header h1{font-family:Georgia,serif;font-size:34px;margin:5px}
+nav{display:flex;justify-content:center;gap:25px;padding:17px;background:#e9e1d1;flex-wrap:wrap}
+nav a{color:#263b2d;text-decoration:none;font-weight:bold}
+.hero{text-align:center;padding:85px 20px;background:linear-gradient(#0005,#0006),url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600') center/cover;color:white}
+.hero h2{font:42px Georgia}
+button{background:#354e3b;color:white;border:0;padding:12px 19px;border-radius:7px;cursor:pointer;margin:4px}
+button:hover{background:#526e55}
+section{padding:35px 7%;max-width:1200px;margin:auto}
+h2{font-family:Georgia,serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 14px #0001}
+.price{color:#8b672f;font-size:21px;font-weight:bold}
+footer{background:#263b2d;color:white;text-align:center;padding:35px}
+#admin{display:none;background:#eeeae0;padding:25px;min-height:100vh}
+.adminbox{max-width:1000px;margin:auto;background:white;padding:25px;border-radius:12px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #ccc;border-radius:6px}
+label{font-weight:bold}
+.admin-nav{display:flex;flex-wrap:wrap;gap:5px;margin:20px 0}
+.admin-nav button{background:#354e3b}
+.item{border-bottom:1px solid #ddd;padding:12px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.danger{background:#a83232}
+.hidden{display:none}
+.small{color:#777;font-size:13px}
+</style>
+</head>
+<body>
+
+<div id="website">
+<header>
+<h1>Korzenna</h1>
+<p>KAWIARNIA & BISTRO</p>
+</header>
+
+<nav>
+<a href="#home">Strona główna</a>
+<a href="#menu">Menu</a>
+<a href="#news">Aktualności</a>
+<a href="#contact">Kontakt</a>
+<a href="#" onclick="showLogin()">ADMIN</a>
+</nav>
+
+<div class="hero" id="home">
+<h2>Smak, który zostaje na dłużej</h2>
+<p>Zapraszamy do Korzennej Kawiarni & Bistro</p>
+<a href="#menu"><button>Zobacz nasze menu</button></a>
+</div>
+
+<section id="news">
+<h2>Aktualności i ogłoszenia</h2>
+<div class="grid" id="publicNews"></div>
+</section>
+
+<section id="menu">
+<h2>Nasze menu</h2>
+<div class="grid" id="publicMenu"></div>
+</section>
+
+<section id="contact">
+<h2>Odwiedź nas!</h2>
+<div class="card">
+<h3 id="publicName">Korzenna Kawiarnia & Bistro</h3>
+<p>📍 Pcim 1493, 32-432 Pcim</p>
+<p>📞 <span id="publicPhone">792 500 338</span></p>
+<p>Godziny otwarcia:</p>
+<p id="publicHours">Poniedziałek – piątek: 10:00–20:00</p>
+</div>
+</section>
+
+<footer>
+<h2>Korzenna Kawiarnia & Bistro</h2>
+<p>Zapraszamy ponownie!</p>
+</footer>
+</div>
+
+<div id="admin">
+<div class="adminbox">
+<div id="login">
+<h2>🔐 Panel administratora</h2>
+<p>Zaloguj się, aby zarządzać stroną.</p>
+<input id="password" type="password" placeholder="Hasło administratora">
+<button onclick="login()">Zaloguj się</button>
+<button onclick="closeAdmin()">Powrót na stronę</button>
+<p id="loginError" style="color:red"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+<h2>Panel administratora</h2>
+<p>Witaj! Zarządzaj stroną Korzenna.</p>
+<div class="admin-nav">
+<button onclick="tab('products')">🍽 Produkty i ceny</button>
+<button onclick="tab('newsAdmin')">📢 Ogłoszenia</button>
+<button onclick="tab('settings')">⚙ Ustawienia</button>
+<button class="danger" onclick="logout()">Wyloguj</button>
+</div>
+
+<div id="products">
+<h2>Dodaj produkt</h2>
+<label>Nazwa produktu</label>
+<input id="productName" placeholder="Np. Kawa latte">
+<label>Opis</label>
+<input id="productDesc" placeholder="Opis produktu">
+<label>Cena (zł)</label>
+<input id="productPrice" type="number" step="0.01" placeholder="15.00">
+<button onclick="addProduct()">Dodaj produkt</button>
+<h3>Lista produktów</h3>
+<div id="productList"></div>
+</div>
+
+<div id="newsAdmin" class="hidden">
+<h2>Dodaj ogłoszenie</h2>
+<label>Tytuł</label>
+<input id="newsTitle" placeholder="Np. Nowa promocja!">
+<label>Treść ogłoszenia</label>
+<textarea id="newsText" rows="4" placeholder="Wpisz treść..."></textarea>
+<button onclick="addNews()">Opublikuj ogłoszenie</button>
+<h3>Opublikowane ogłoszenia</h3>
+<div id="newsList"></div>
+</div>
+
+<div id="settings" class="hidden">
+<h2>Ustawienia lokalu</h2>
+<label>Nazwa lokalu</label>
+<input id="settingName">
+<label>Telefon</label>
+<input id="settingPhone">
+<label>Godziny otwarcia</label>
+<textarea id="settingHours"></textarea>
+<button onclick="saveSettings()">Zapisz ustawienia</button>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const ADMIN_PASSWORD = "korzenna2222";
+
+function getData(key, fallback){
+ try {
+  const value=localStorage.getItem(key);
+  return value ? JSON.parse(value) : fallback;
+ } catch(e){ return fallback; }
+}
+let products=getData("korzennaProducts",[
+ {name:"Kawa latte",desc:"Aromatyczna kawa z mlekiem",price:15},
+ {name:"Szarlotka",desc:"Domowe ciasto",price:16},
+ {name:"Burger",desc:"Soczysty burger",price:32}
+]);
+let news=getData("korzennaNews",[]);
+let settings=getData("korzennaSettings",{
+ name:"Korzenna Kawiarnia & Bistro",
+ phone:"792 500 338",
+ hours:"Poniedziałek – piątek: 10:00–20:00"
+});
+
+function save(){
+ localStorage.setItem("korzennaProducts",JSON.stringify(products));
+ localStorage.setItem("korzennaNews",JSON.stringify(news));
+ localStorage.setItem("korzennaSettings",JSON.stringify(settings));
+ render();
+}
+
+function showLogin(){
+ document.getElementById("website").style.display="none";
+ document.getElementById("admin").style.display="block";
+}
+function closeAdmin(){
+ document.getElementById("admin").style.display="none";
+ document.getElementById("website").style.display="block";
+}
+function login(){
+ if(document.getElementById("password").value===ADMIN_PASSWORD){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  renderAdmin();
+ }else{
+  document.getElementById("loginError").textContent="Nieprawidłowe hasło!";
+ }
+}
+function logout(){
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("password").value="";
+ closeAdmin();
+}
+function tab(id){
+ ["products","newsAdmin","settings"].forEach(x=>
+ document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function addProduct(){
+ let name=document.getElementById("productName").value.trim();
+ let desc=document.getElementById("productDesc").value.trim();
+ let price=Number(document.getElementById("productPrice").value);
+ if(!name||!Number.isFinite(price)||price<0)return alert("Wpisz nazwę i poprawną cenę.");
+ products.push({name,desc,price});
+ save();renderAdmin();
+ document.getElementById("productName").value="";
+ document.getElementById("productDesc").value="";
+ document.getElementById("productPrice").value="";
+}
+function editPrice(i){
+ let p=prompt("Nowa cena produktu:",products[i].price);
+ if(p===null)return;
+ let price=Number(p);
+ if(!Number.isFinite(price)||price<0)return alert("Nieprawidłowa cena.");
+ products[i].price=price;save();renderAdmin();
+}
+function deleteProduct(i){
+ if(confirm("Usunąć ten produkt?")){
+ products.splice(i,1);save();renderAdmin();
+ }
+}
+function addNews(){
+ let title=document.getElementById("newsTitle").value.trim();
+ let text=document.getElementById("newsText").value.trim();
+ if(!title||!text)return alert("Uzupełnij tytuł i treść.");
+ news.push({title,text,date:new Date().toLocaleDateString("pl-PL")});
+ save();renderAdmin();
+ document.getElementById("newsTitle").value="";
+ document.getElementById("newsText").value="";
+}
+function deleteNews(i){
+ if(confirm("Usunąć ogłoszenie?")){
+ news.splice(i,1);save();renderAdmin();
+ }
+}
+function saveSettings(){
+ settings={
+ name:document.getElementById("settingName").value,
+ phone:document.getElementById("settingPhone").value,
+ hours:document.getElementById("settingHours").value
+ };
+ save();alert("Zapisano ustawienia!");
+}
+function renderAdmin(){
+ document.getElementById("productList").innerHTML=products.map((p,i)=>`
+ <div class="item"><span><b>${safe(p.name)}</b> – ${p.price.toFixed(2)} zł</span>
+ <span><button onclick="editPrice(${i})">Zmień cenę</button>
+ <button class="danger" onclick="deleteProduct(${i})">Usuń</button></span></div>`).join("");
+ document.getElementById("newsList").innerHTML=news.map((n,i)=>`
+ <div class="item"><span><b>${safe(n.title)}</b><br>${safe(n.text)}</span>
+ <button class="danger" onclick="deleteNews(${i})">Usuń</button></div>`).join("");
+ document.getElementById("settingName").value=settings.name;
+ document.getElementById("settingPhone").value=settings.phone;
+ document.getElementById("settingHours").value=settings.hours;
+}
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function render(){
+ document.getElementById("publicMenu").innerHTML=products.map(p=>`
+ <div class="card"><h3>${safe(p.name)}</h3>
+ <p>${safe(p.desc)}</p>
+ <p class="price">${p.price.toFixed(2)} zł</p></div>`).join("");
+ document.getElementById("publicNews").innerHTML=news.map(n=>`
+ <div class="card"><h3>${safe(n.title)}</h3>
+ <p>${safe(n.text)}</p><small>${safe(n.date)}</small></div>`).join("")
+ ||"<p>Wkrótce nowe informacje!</p>";
+ document.getElementById("publicName").textContent=settings.name;
+ document.getElementById("publicPhone").textContent=settings.phone;
+ document.getElementById("publicHours").textContent=settings.hours;
+}
+render();
+</script>
+</body>
+</html>
